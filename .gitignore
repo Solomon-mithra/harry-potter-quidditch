@@ -1,0 +1,6 @@
+node_modules/
+package-lock.json
+.DS_Store
+
+# Raw test output. Curated media lives in docs/media/ and IS committed.
+screenshots/

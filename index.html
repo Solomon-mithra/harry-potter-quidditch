@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quidditch — Pitch Masters</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🧹</text></svg>">
+</head>
+<body>
+
+<canvas id="game"></canvas>
+
+<!-- ===================== MAIN MENU ===================== -->
+<div id="menu" class="overlay">
+  <div class="menuInner">
+    <header class="title">
+      <div class="crestRow">🧹 <span>QUIDDITCH</span> ✦</div>
+      <h1>Pitch Masters</h1>
+      <p class="tag">Seven a side. Four balls. One Snitch.</p>
+    </header>
+
+    <div class="panels">
+      <section class="panel">
+        <h2>Your house</h2>
+        <div id="homePicker" class="houses"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Opponent</h2>
+        <div id="awayPicker" class="houses"></div>
+      </section>
+    </div>
+
+    <div class="panels">
+      <section class="panel">
+        <h2>Opposition strength</h2>
+        <div id="diffPicker" class="opts"></div>
+      </section>
+      <section class="panel">
+        <h2>Match length</h2>
+        <div id="lenPicker" class="opts"></div>
+      </section>
+    </div>
+
+    <div id="matchupLine" class="matchup"></div>
+
+    <div class="toggles">
+      <label><input type="checkbox" id="soundToggle" checked> Sound effects</label>
+      <label><input type="checkbox" id="musicToggle" checked> Menu music</label>
+      <label><input type="checkbox" id="switchToggle" checked> Auto-switch player</label>
+    </div>
+
+    <div class="actions">
+      <button id="playBtn" class="primary">Take to the pitch</button>
+      <button id="helpBtn" class="ghost">Controls</button>
+    </div>
+
+    <p class="foot">
+      You control one player at a time — the rest of your side is run by the game.
+      Difficulty changes the <em>opposition</em> only; your team-mates always play their best.
+    </p>
+  </div>
+</div>
+
+<!-- ===================== CONTROLS ===================== -->
+<div id="controls" class="sheet">
+  <div class="sheetInner">
+    <h2>Controls</h2>
+    <div class="keys">
+      <div class="kgroup">
+        <h3>Flying</h3>
+        <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <span>Fly (screen-relative)</span></p>
+        <p><kbd>E</kbd> / <kbd>Space</kbd> <span>Climb</span></p>
+        <p><kbd>Q</kbd> / <kbd>Ctrl</kbd> <span>Dive</span></p>
+        <p><kbd>Shift</kbd> <span>Sprint — drains stamina</span></p>
+      </div>
+      <div class="kgroup">
+        <h3>With the Quaffle</h3>
+        <p><kbd>Hold LMB</kbd> <span>Charge a shot, release to fire</span></p>
+        <p><kbd>RMB</kbd> / <kbd>F</kbd> <span>Pass toward the cursor</span></p>
+        <p><span class="note">Aim near a hoop and the shot locks on to it.</span></p>
+      </div>
+      <div class="kgroup">
+        <h3>Without it</h3>
+        <p><kbd>G</kbd> <span>Tackle the carrier / swing your bat</span></p>
+        <p><span class="note">Barging someone who <em>isn't</em> carrying is a foul — and a penalty against you.</span></p>
+      </div>
+      <div class="kgroup">
+        <h3>Squad &amp; camera</h3>
+        <p><kbd>Tab</kbd> <span>Switch to the most useful player</span></p>
+        <p><kbd>V</kbd> <span>Take your Seeker</span></p>
+        <p><kbd>C</kbd> <span>Take your Keeper</span></p>
+        <p><kbd>Wheel</kbd> / <kbd>+</kbd><kbd>-</kbd> <span>Zoom</span></p>
+        <p><kbd>Esc</kbd> / <kbd>P</kbd> <span>Pause</span></p>
+      </div>
+      <div class="kgroup">
+        <h3>On a touchscreen</h3>
+        <p><span class="note">
+          Touch anywhere on the left to raise a virtual stick and fly. Pads on the
+          right handle <b>SHOOT</b> (hold to charge), <b>PASS</b>, <b>TACKLE</b>
+          and climb/dive; <b>DASH</b> and <b>SWAP</b> sit under your left thumb.
+          Shots auto-aim at the most open hoop. Landscape works best.
+        </span></p>
+      </div>
+      <div class="kgroup">
+        <h3>Gamepad</h3>
+        <p><span class="note">
+          Plug one in and it just works: left stick to fly, right stick to aim,
+          triggers to climb and dive, <b>A</b> shoot, <b>X</b> pass, <b>B</b>
+          tackle, <b>Y</b> switch player, <b>RB</b> sprint.
+        </span></p>
+      </div>
+      <div class="kgroup wide">
+        <h3>How you win</h3>
+        <p><span class="note">
+          Each Quaffle through a hoop is <b>10 points</b>. Catching the Golden Snitch is
+          <b>150 points and ends the match</b> — so a big Quaffle lead really can survive
+          losing the Snitch. Bludgers knock riders off their line and can shake the Quaffle
+          loose; your Beaters decide who they hit.
+        </span></p>
+      </div>
+    </div>
+    <button id="closeHelp" class="primary">Got it</button>
+  </div>
+</div>
+
+<!-- ===================== IN-MATCH LAYER ===================== -->
+<div id="hudLayer" class="hidden"></div>
+
+<!-- ===================== PAUSE ===================== -->
+<div id="pause" class="overlay hidden">
+  <div class="menuInner narrow">
+    <h1>Paused</h1>
+    <div class="actions column">
+      <button id="resumeBtn" class="primary">Resume</button>
+      <button id="quitBtn" class="ghost">Abandon match</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== FULL TIME ===================== -->
+<div id="fulltime" class="overlay hidden">
+  <div class="menuInner">
+    <h1 id="ftResult">FULL TIME</h1>
+    <div id="ftScore" class="ftScore"></div>
+    <p id="ftReason" class="ftReason"></p>
+
+    <div class="panels">
+      <section class="panel">
+        <h2>Match statistics</h2>
+        <div id="ftStats" class="stats"></div>
+      </section>
+      <section class="panel">
+        <h2>Star players</h2>
+        <ul id="ftStars" class="stars"></ul>
+      </section>
+    </div>
+
+    <div class="actions">
+      <button id="againBtn" class="primary">Play again</button>
+      <button id="menuBtn" class="ghost">Main menu</button>
+    </div>
+  </div>
+</div>
+
+<script src="src/config.js"></script>
+<script src="src/util.js"></script>
+<script src="src/entities.js"></script>
+<script src="src/ai.js"></script>
+<script src="src/engine.js"></script>
+<script src="src/sprites.js"></script>
+<script src="src/render.js"></script>
+<script src="src/hud.js"></script>
+<script src="src/input.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>

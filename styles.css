@@ -1,0 +1,348 @@
+/* ============================================================================
+ * Quidditch: Pitch Masters — menus, overlays and full-time report.
+ * The match itself is drawn entirely on the canvas.
+ * ==========================================================================*/
+
+:root {
+  --ink: #0a0e16;
+  --parchment: #f0e4c6;
+  --gold: #d4af5a;
+  --gold-dim: rgba(212, 175, 90, 0.4);
+  --muted: #93a4b8;
+  --panel: rgba(12, 17, 27, 0.86);
+  --font: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --display: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #070a11;
+  color: var(--parchment);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+#game {
+  position: fixed;
+  inset: 0;
+  display: block;
+  cursor: crosshair;
+  touch-action: none;          /* the canvas owns all gestures */
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.hidden { display: none !important; }
+
+/* ---------------------------------------------------------------- overlays */
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow-y: auto;
+  background:
+    radial-gradient(1200px 700px at 50% 0%, rgba(60, 40, 90, 0.55), transparent 70%),
+    radial-gradient(900px 600px at 20% 100%, rgba(20, 60, 70, 0.4), transparent 70%),
+    linear-gradient(160deg, #0a0d17 0%, #101726 55%, #0a0f18 100%);
+  z-index: 10;
+  animation: fadeIn 0.35s ease;
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.menuInner {
+  width: min(1080px, 100%);
+  margin: auto;
+  padding: 8px 4px 24px;
+}
+.menuInner.narrow { width: min(420px, 100%); text-align: center; }
+
+/* ---------------------------------------------------------------- title */
+.title { text-align: center; margin-bottom: 26px; }
+.crestRow {
+  font-size: 13px;
+  letter-spacing: 0.42em;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+.crestRow span { letter-spacing: 0.42em; }
+
+h1 {
+  font-family: var(--display);
+  font-size: clamp(38px, 6vw, 62px);
+  margin: 0;
+  line-height: 1;
+  background: linear-gradient(180deg, #fff6dd 0%, var(--gold) 60%, #8a6a26 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 6px 30px rgba(212, 175, 90, 0.25);
+}
+
+.tag {
+  color: var(--muted);
+  margin: 10px 0 0;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+}
+
+/* ---------------------------------------------------------------- panels */
+.panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+@media (max-width: 780px) { .panels { grid-template-columns: 1fr; } }
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--gold-dim);
+  border-radius: 12px;
+  padding: 14px 16px 16px;
+}
+
+.panel h2 {
+  margin: 0 0 12px;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------- houses */
+.houses { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.house {
+  --house: #555;
+  --trim: #999;
+  position: relative;
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  grid-template-rows: auto auto;
+  gap: 0 10px;
+  align-items: center;
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 1.5px solid rgba(255, 255, 255, 0.09);
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--house) 42%, #0d1119),
+    #0d1119 78%);
+  color: var(--parchment);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+.house:hover { transform: translateY(-2px); border-color: var(--trim); }
+.house.sel {
+  border-color: var(--trim);
+  box-shadow: 0 0 0 1px var(--trim), 0 8px 26px -10px var(--house);
+}
+.house.sel::after {
+  content: "✓";
+  position: absolute;
+  top: 6px; right: 9px;
+  color: var(--trim);
+  font-size: 12px;
+  font-weight: bold;
+}
+.house.taken { opacity: 0.34; }
+
+.crest { grid-row: 1 / 3; font-size: 24px; line-height: 1; }
+.hname { font-weight: 700; font-size: 14px; }
+.hmotto { font-size: 10.5px; color: var(--muted); line-height: 1.25; }
+
+/* ---------------------------------------------------------------- options */
+.opts { display: flex; flex-direction: column; gap: 7px; }
+
+.opt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--parchment);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+.opt:hover { background: rgba(255, 255, 255, 0.07); }
+.opt.sel { border-color: var(--gold); background: rgba(212, 175, 90, 0.12); }
+.opt strong { font-size: 13.5px; }
+.opt em { font-size: 11px; color: var(--muted); font-style: normal; }
+
+/* ---------------------------------------------------------------- misc */
+.matchup {
+  text-align: center;
+  font-family: var(--display);
+  font-size: 20px;
+  color: var(--gold);
+  margin: 4px 0 16px;
+  letter-spacing: 0.04em;
+}
+
+.toggles {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+.toggles label { display: flex; align-items: center; gap: 7px; cursor: pointer; }
+.toggles input { accent-color: var(--gold); width: 15px; height: 15px; cursor: pointer; }
+
+.actions { display: flex; gap: 12px; justify-content: center; }
+.actions.column { flex-direction: column; align-items: stretch; }
+
+button.primary, button.ghost {
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 13px 30px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+button.primary {
+  border: none;
+  color: #221a06;
+  background: linear-gradient(180deg, #f4dc9a, var(--gold));
+  box-shadow: 0 8px 24px -10px rgba(212, 175, 90, 0.9);
+}
+button.primary:hover { transform: translateY(-2px); box-shadow: 0 12px 30px -10px rgba(212, 175, 90, 1); }
+button.ghost {
+  background: transparent;
+  border: 1.5px solid var(--gold-dim);
+  color: var(--parchment);
+}
+button.ghost:hover { background: rgba(212, 175, 90, 0.12); }
+
+.foot {
+  text-align: center;
+  color: #6f7f93;
+  font-size: 11.5px;
+  max-width: 620px;
+  margin: 22px auto 0;
+  line-height: 1.6;
+}
+.foot em { color: var(--gold); font-style: normal; }
+
+/* ---------------------------------------------------------------- controls sheet */
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(4, 7, 12, 0.85);
+  backdrop-filter: blur(4px);
+  overflow-y: auto;
+}
+.sheet.open { display: flex; }
+
+.sheetInner {
+  width: min(880px, 100%);
+  background: var(--panel);
+  border: 1px solid var(--gold-dim);
+  border-radius: 14px;
+  padding: 26px 30px 26px;
+  margin: auto;
+}
+.sheetInner h2 {
+  margin: 0 0 20px;
+  font-family: var(--display);
+  font-size: 26px;
+  color: var(--gold);
+}
+
+.keys { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 34px; margin-bottom: 24px; }
+@media (max-width: 700px) { .keys { grid-template-columns: 1fr; } }
+.kgroup.wide { grid-column: 1 / -1; }
+
+.kgroup h3 {
+  margin: 0 0 9px;
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.kgroup p {
+  margin: 0 0 7px;
+  font-size: 13px;
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.kgroup p span { color: var(--muted); }
+.kgroup .note { line-height: 1.65; }
+.kgroup .note b { color: var(--gold); }
+.kgroup .note em { color: var(--parchment); font-style: italic; }
+
+kbd {
+  display: inline-block;
+  min-width: 22px;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #2b3448, #1a2130);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-bottom-width: 2px;
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  color: #e8eef8;
+}
+
+/* ---------------------------------------------------------------- full time */
+#ftResult { text-align: center; font-size: clamp(34px, 5vw, 54px); }
+#ftResult.win  { background: linear-gradient(180deg, #d8ffd0, #4ec96a 60%, #1f6b30); -webkit-background-clip: text; background-clip: text; }
+#ftResult.loss { background: linear-gradient(180deg, #ffd8d8, #d95c5c 60%, #6b1f1f); -webkit-background-clip: text; background-clip: text; }
+#ftResult.draw { background: linear-gradient(180deg, #e8e8e8, #9aa6b5 60%, #4b5563); -webkit-background-clip: text; background-clip: text; }
+
+.ftScore {
+  text-align: center;
+  font-family: var(--display);
+  font-size: 26px;
+  margin: 10px 0 4px;
+}
+.ftScore b { font-size: 34px; color: #fff; margin: 0 10px; }
+.ftReason { text-align: center; color: var(--muted); font-size: 13px; margin: 0 0 24px; }
+
+.stats { display: flex; flex-direction: column; gap: 3px; }
+.statrow {
+  display: grid;
+  grid-template-columns: 58px 1fr 58px;
+  align-items: center;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+.statrow:nth-child(odd) { background: rgba(255, 255, 255, 0.035); }
+.statrow.head { color: var(--gold); font-weight: 700; font-size: 11px; letter-spacing: 0.14em; }
+.statrow span { text-align: center; font-weight: 700; }
+.statrow em { text-align: center; font-style: normal; color: var(--muted); font-size: 11.5px; }
+
+.stars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.stars li { display: flex; align-items: baseline; gap: 9px; font-size: 13px; }
+.stars .dot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; align-self: center; }
+.stars b { min-width: 84px; }
+.stars em { color: var(--muted); font-style: normal; font-size: 12px; }

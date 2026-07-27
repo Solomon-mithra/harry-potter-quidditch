@@ -1,0 +1,21 @@
+{
+  "name": "quidditch-pitch-masters",
+  "version": "1.0.0",
+  "description": "A complete, playable Quidditch match in the browser. Zero dependencies, no build step.",
+  "scripts": {
+    "test": "node test/run-all.js",
+    "test:sim": "node test/sim.test.js --matches 40",
+    "test:browser": "node test/browser.test.js",
+    "test:mobile": "node test/mobile.test.js",
+    "test:play": "node test/playthrough.test.js",
+    "balance": "node test/balance.js",
+    "sprites": "node test/spritesheet.js",
+    "shots": "node test/visuals.js",
+    "serve": "python3 -m http.server 8712"
+  },
+  "license": "MIT",
+  "type": "commonjs",
+  "devDependencies": {
+    "puppeteer-core": "^23.11.1"
+  }
+}
