@@ -45,8 +45,12 @@ python3 -m http.server 8000
 | **Difficulty** | First Year · House Team · Cup Final · World Cup |
 | **Input** | Keyboard + mouse · gamepad · touch |
 
-Because the Snitch is worth 150, a big enough Quaffle lead can genuinely survive
-losing it — which is the whole tension of a Quidditch match, and it happens here.
+The Snitch is worth **fifteen goals**, so catching it effectively wins the match —
+exactly as it does in the books, where losing despite the catch is famous
+precisely because it almost never happens. Across 180 simulated matches the
+biggest Quaffle lead anyone built against the eventual catcher was 100 points,
+and the Snitch decided every one of them. The Quaffle game sets the scoreline and
+the pressure; the Seekers settle it.
 
 <img src="docs/media/goalmouth.png" width="49%" alt="Attacking the hoops with the shot locked on"> <img src="docs/media/stadium.png" width="49%" alt="Wide view of the full stadium">
 

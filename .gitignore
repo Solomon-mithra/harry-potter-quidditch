@@ -4,3 +4,6 @@ package-lock.json
 
 # Raw test output. Curated media lives in docs/media/ and IS committed.
 screenshots/
+
+# X/social export — generated on demand, not part of the repo
+docs/media/social/
